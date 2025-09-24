@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fee Feedback</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    header { background: #2196F3; color: white; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+    h1 { margin: 0; }
+    header a { color: white; text-decoration: none; margin-left: 10px; font-size: 14px; }
+
+    form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    .options { margin-top: 5px; }
+    .options label { font-weight: normal; margin-right: 15px; }
+    textarea { width: 100%; padding: 6px; margin-top: 5px; border-radius: 4px; border: 1px solid #ccc; resize: vertical; }
+    button { margin-top: 20px; padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #1976D2; }
+    #message { margin-top: 15px; color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fee Feedback Form</h1>
+    <a href="fee.html">Back</a>
+  </header>
+
+  <main>
+    <div id="studentInfo"></div>
+
+    <form id="feeFeedbackForm">
+      <script>
+        const questions = [
+          "1. Clarity of fee structure",
+          "2. Ease of payment process",
+          "3. Timeliness of receipts",
+          "4. Transparency in fee usage",
+          "5. Helpfulness of finance staff",
+          "6. Responsiveness to queries",
+          "7. Online payment system efficiency",
+          "8. Accuracy of fee statements",
+          "9. Refund process clarity",
+          "10. Overall satisfaction with fee management",
+          "11. Communication about deadlines",
+          "12. Any hidden charges",
+          "13. Ease of resolving issues",
+          "14. Support for scholarships/waivers"
+        ];
+
+        for(let i=0;i<questions.length;i++){
+          document.write('<label>'+questions[i]+'</label>');
+          document.write('<div class="options">');
+          for(let j=1;j<=5;j++){
+            document.write('<label><input type="radio" name="q'+(i+1)+'" value="'+j+'" required> '+j+'</label>');
+          }
+          document.write('</div>');
+        }
+
+        document.write('<label>15. Additional comments:</label>');
+        document.write('<textarea id="q15" rows="4" placeholder="Your comments..."></textarea>');
+      </script>
+
+      <button type="submit">Submit Feedback</button>
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const studentDiv = document.getElementById('studentInfo');
+      studentDiv.innerHTML = `<p><strong>Name:</strong> ${params.get('name') || ''} | 
+                              <strong>ID:</strong> ${params.get('id') || ''} | 
+                              <strong>Fee Type:</strong> ${params.get('feeType') || ''}</p>`;
+
+      document.getElementById('feeFeedbackForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const feedbacks = JSON.parse(localStorage.getItem('feeFeedbacks')) || [];
+        const newFeedback = {
+          name: params.get('name'),
+          id: params.get('id'),
+          feeType: params.get('feeType')
+        };
+        for(let i=1;i<=14;i++){
+          newFeedback['q'+i] = document.querySelector('input[name="q'+i+'"]:checked').value;
+        }
+        newFeedback.q15 = document.getElementById('q15').value;
+        feedbacks.push(newFeedback);
+        localStorage.setItem('feeFeedbacks', JSON.stringify(feedbacks));
+        document.getElementById('message').innerText = "Feedback submitted successfully!";
+        this.reset();
+      });
+    </script>
+  </main>
+</body>
+</html>

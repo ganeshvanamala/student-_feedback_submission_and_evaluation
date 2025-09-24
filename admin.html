@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body, html { height: 100%; font-family: 'Arial', sans-serif; }
+
+  /* Background image */
+  body {
+    background: url('https://images.unsplash.com/photo-1596495577886-d920f1a1e6b5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5MTI4NzB8MHwxfHNlYXJzaXR5fGVufDB8fHx8MTY5NTYwNDQ4MA&ixlib=rb-4.0.3&q=80&w=1920') no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+  }
+
+  nav {
+    width: 250px;
+    background: rgba(0,0,0,0.7);
+    position: fixed;
+    height: 100%;
+    padding-top: 20px;
+  }
+
+  nav h2 { text-align: center; margin-bottom: 20px; color: #FFD700; }
+  nav ul { list-style: none; padding: 0; }
+  nav ul li { padding: 15px; cursor: pointer; transition: 0.3s; }
+  nav ul li:hover { background: rgba(255,255,255,0.2); }
+
+  main {
+    margin-left: 250px;
+    padding: 20px;
+    min-height: 100vh;
+    background: rgba(0,0,0,0.5);
+  }
+
+  h1 { margin-bottom: 20px; text-shadow: 2px 2px 4px #000; }
+  .card { background: rgba(0,0,0,0.6); padding: 20px; border-radius: 12px; margin-bottom: 30px; }
+  .ratings-list { margin-bottom: 20px; }
+  .ratings-list p { margin: 5px 0; }
+
+  .complaints-list { margin-top: 15px; }
+  .complaints-list h3 { color: #FFD700; margin-bottom: 10px; }
+  .complaints-list ul { padding-left: 20px; }
+  .complaints-list li { margin: 5px 0; }
+  canvas { background: rgba(255,255,255,0.1); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Admin Dashboard</h2>
+   <a href="home.html"><h4>Back</h4></a>
+  <ul>
+    <li onclick="showSection('academics')">Academics</li>
+    <li onclick="showSection('sports')">Sports</li>
+    <li onclick="showSection('fee')">Fee</li>
+    <li onclick="showSection('hostel')">Hostel</li>
+  </ul>
+</nav>
+
+<main>
+  <h1>Welcome, Admin</h1>
+
+  <div id="sections">
+
+    <!-- Academics -->
+    <div id="academics" class="card section">
+      <h2>Academics Analytics</h2>
+      <div class="ratings-list" id="academicsRatings"></div>
+      <canvas id="academicsChart"></canvas>
+      <div class="complaints-list" id="academicsComplaints"></div>
+    </div>
+
+    <!-- Sports -->
+    <div id="sports" class="card section" style="display:none;">
+      <h2>Sports Analytics</h2>
+      <div class="ratings-list" id="sportsRatings"></div>
+      <canvas id="sportsChart"></canvas>
+      <div class="complaints-list" id="sportsComplaints"></div>
+    </div>
+
+    <!-- Fee -->
+    <div id="fee" class="card section" style="display:none;">
+      <h2>Fee Analytics</h2>
+      <div class="ratings-list" id="feeRatings"></div>
+      <canvas id="feeChart"></canvas>
+      <div class="complaints-list" id="feeComplaints"></div>
+    </div>
+
+    <!-- Hostel -->
+    <div id="hostel" class="card section" style="display:none;">
+      <h2>Hostel Analytics</h2>
+      <div class="ratings-list" id="hostelRatings"></div>
+      <canvas id="hostelChart"></canvas>
+      <div class="complaints-list" id="hostelComplaints"></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+function showSection(section) {
+  document.querySelectorAll('.section').forEach(s => s.style.display='none');
+  document.getElementById(section).style.display='block';
+}
+
+// Fetch data from localStorage
+const feedbacks = JSON.parse(localStorage.getItem('feedbacks')) || [];
+const sportsFeedbacks = JSON.parse(localStorage.getItem('sportsFeedbacks')) || [];
+const feeFeedbacks = JSON.parse(localStorage.getItem('feeFeedbacks')) || [];
+const hostelFeedbacks = JSON.parse(localStorage.getItem('hostelFeedbacks')) || [];
+
+const complaints = JSON.parse(localStorage.getItem('complaints')) || [];
+const sportsComplaints = JSON.parse(localStorage.getItem('sportsComplaints')) || [];
+const feeComplaints = JSON.parse(localStorage.getItem('feeComplaints')) || [];
+const hostelComplaints = JSON.parse(localStorage.getItem('hostelComplaints')) || [];
+
+// Calculate averages
+function calcAverage(feedbackArray) {
+  const result = {};
+  feedbackArray.forEach(fb => {
+    const key = fb.faculty || fb.hostel || fb.id || 'Unknown';
+    if (!result[key]) result[key] = {sum:0,count:0};
+    for(let i=1;i<=14;i++){
+      if(fb['q'+i]) { result[key].sum += parseInt(fb['q'+i]); result[key].count += 1; }
+    }
+  });
+  const avg = {};
+  for(let k in result){ avg[k] = result[k].count>0 ? (result[k].sum/result[k].count).toFixed(2) : 0; }
+  return avg;
+}
+
+// Render numeric ratings + chart + complaints list
+function renderSection(ratingsObj, ratingsDivId, chartId, complaintsArray, complaintsDivId) {
+  const ratingsDiv = document.getElementById(ratingsDivId);
+  ratingsDiv.innerHTML = '';
+  for(const key in ratingsObj){
+    const p = document.createElement('p');
+    p.textContent = `${key}: Average Rating ${ratingsObj[key]}`;
+    ratingsDiv.appendChild(p);
+  }
+  new Chart(document.getElementById(chartId), {
+    type:'bar',
+    data: { labels: Object.keys(ratingsObj), datasets:[{label:'Average Rating',data:Object.values(ratingsObj), backgroundColor:'rgba(75,192,192,0.7)'}]},
+    options: { responsive:true, scales:{y:{beginAtZero:true, max:5}} }
+  });
+
+  // Complaints section
+  const complaintsDiv = document.getElementById(complaintsDivId);
+  complaintsDiv.innerHTML = `<h3>Complaints (${complaintsArray.length})</h3>`;
+  if (complaintsArray.length > 0) {
+    const ul = document.createElement('ul');
+    complaintsArray.forEach(c => {
+      const li = document.createElement('li');
+      li.textContent = c;
+      ul.appendChild(li);
+    });
+    complaintsDiv.appendChild(ul);
+  } else {
+    complaintsDiv.innerHTML += "<p>No complaints reported.</p>";
+  }
+}
+
+// Academics
+renderSection(calcAverage(feedbacks), 'academicsRatings', 'academicsChart', complaints, 'academicsComplaints');
+
+// Sports
+renderSection(calcAverage(sportsFeedbacks), 'sportsRatings', 'sportsChart', sportsComplaints, 'sportsComplaints');
+
+// Fee
+renderSection(calcAverage(feeFeedbacks), 'feeRatings', 'feeChart', feeComplaints, 'feeComplaints');
+
+// Hostel
+renderSection(calcAverage(hostelFeedbacks), 'hostelRatings', 'hostelChart', hostelComplaints, 'hostelComplaints');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Academics Feedback</title>
+  <link rel="stylesheet" href="academics.css">
+</head>
+<body>
+  <div class="page-card">
+    <h1>Academics Feedback</h1>
+    <h1>Academics:</h1><a href="student.html">Back</a>
+    <form id="academicsForm">
+      <label>Name:</label>
+      <input type="text" id="name" placeholder="Enter your name" required>
+
+      <label>Student ID:</label>
+      <input type="text" id="studentId" placeholder="Enter your ID" required>
+
+      <label>Email:</label>
+      <input type="email" id="email" placeholder="Enter your email" required>
+
+      <label>Year:</label>
+      <select id="year" required onchange="updateDepartments()">
+        <option value="">Select Year</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+      </select>
+
+      <label>Department:</label>
+      <select id="department" required onchange="updateCourses()">
+        <option value="">Select Department</option>
+      </select>
+
+      <label>Section:</label>
+      <select id="section" required>
+        <option value="">Select Section</option>
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+        <option>5</option>
+      </select>
+
+      <label>Course:</label>
+      <select id="course" required onchange="updateFaculty()">
+        <option value="">Select Course</option>
+      </select>
+
+      <label>Faculty Name:</label>
+      <input type="text" id="faculty" readonly>
+
+      <div class="action-buttons">
+        <button type="button" onclick="goToPage('feedback.html')">Feedback</button>
+        <button type="button" onclick="goToPage('complaint.html')">Raise a Complaint</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const data = {
+      1: { "CSE": ["Intro to CS","Maths I"], "ECE": ["Physics I","Electronics I"] },
+      2: { "CSE": ["DSA","OOP"], "ECE": ["Signals","Digital Logic"] },
+      3: { "CSE": ["DBMS","OS"], "ECE": ["Microprocessors","Communications"] },
+      4: { "CSE": ["AI","Cloud"], "ECE": ["VLSI","Networking"] }
+    };
+
+    const facultyData = {
+      "Intro to CS": "Prof. Rao",
+      "Maths I": "Prof. Sharma",
+      "Physics I": "Prof. Iyer",
+      "Electronics I": "Prof. Singh",
+      "DSA": "Prof. Kumar",
+      "OOP": "Prof. Verma",
+      "Signals": "Prof. Das",
+      "Digital Logic": "Prof. Reddy",
+      "DBMS": "Prof. Patel",
+      "OS": "Prof. Joshi",
+      "Microprocessors": "Prof. Kaur",
+      "Communications": "Prof. Bhat",
+      "AI": "Prof. Nair",
+      "Cloud": "Prof. Mehta",
+      "VLSI": "Prof. Choudhary",
+      "Networking": "Prof. Gupta"
+    };
+
+    function updateDepartments() {
+      const year = document.getElementById('year').value;
+      const deptSelect = document.getElementById('department');
+      deptSelect.innerHTML = '<option value="">Select Department</option>';
+      if(data[year]){
+        Object.keys(data[year]).forEach(d => {
+          const option = document.createElement('option');
+          option.value = d; option.text = d;
+          deptSelect.appendChild(option);
+        });
+      }
+      document.getElementById('course').innerHTML = '<option value="">Select Course</option>';
+      document.getElementById('faculty').value = '';
+    }
+
+    function updateCourses() {
+      const year = document.getElementById('year').value;
+      const dept = document.getElementById('department').value;
+      const courseSelect = document.getElementById('course');
+      courseSelect.innerHTML = '<option value="">Select Course</option>';
+      if(data[year] && data[year][dept]){
+        data[year][dept].forEach(c => {
+          const option = document.createElement('option');
+          option.value = c; option.text = c;
+          courseSelect.appendChild(option);
+        });
+      }
+      document.getElementById('faculty').value = '';
+    }
+
+    function updateFaculty() {
+      const course = document.getElementById('course').value;
+      document.getElementById('faculty').value = facultyData[course] || '';
+    }
+
+    function goToPage(page) {
+      // Pass all selected details via URL parameters
+      const name = encodeURIComponent(document.getElementById('name').value);
+      const studentId = encodeURIComponent(document.getElementById('studentId').value);
+      const email = encodeURIComponent(document.getElementById('email').value);
+      const year = encodeURIComponent(document.getElementById('year').value);
+      const dept = encodeURIComponent(document.getElementById('department').value);
+      const section = encodeURIComponent(document.getElementById('section').value);
+      const course = encodeURIComponent(document.getElementById('course').value);
+      const faculty = encodeURIComponent(document.getElementById('faculty').value);
+
+      if(!name || !studentId || !email || !year || !dept || !section || !course){
+        alert("Please fill all fields before proceeding!");
+        return;
+      }
+
+      const url = `${page}?name=${name}&id=${studentId}&email=${email}&year=${year}&dept=${dept}&section=${section}&course=${course}&faculty=${faculty}`;
+      window.location.href = url;
+    }
+  </script>
+</body>
+</html>  

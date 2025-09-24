@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hostel Feedback</title>
+<style>
+body{font-family:Arial,sans-serif;margin:20px;background:#f9f9f9;}
+header{background:#2196F3;color:white;padding:15px;margin-bottom:20px;border-radius:8px;}
+header a{color:white;text-decoration:none;margin-left:10px;font-size:14px;}
+form{background:white;padding:20px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,0.1);}
+label{display:block;margin-top:15px;font-weight:bold;}
+.options{margin-top:5px;}
+.options label{font-weight:normal;margin-right:15px;}
+textarea{width:100%;padding:6px;margin-top:5px;border-radius:4px;border:1px solid #ccc;resize:vertical;}
+button{margin-top:20px;padding:10px 20px;background:#2196F3;color:white;border:none;border-radius:5px;cursor:pointer;font-size:16px;}
+button:hover{background:#1976D2;}
+</style>
+</head>
+<body>
+<header><h1>Hostel Feedback</h1><a href="hostel.html">Back</a></header>
+<form id="feedbackForm"></form>
+<script>
+const params=new URLSearchParams(window.location.search);
+const questions=[
+"1. Cleanliness",
+"2. Room facilities",
+"3. Mess quality",
+"4. Safety & security",
+"5. Hostel staff behavior",
+"6. Complaint resolution",
+"7. Common area maintenance",
+"8. Water/electricity availability",
+"9. Noise control",
+"10. Overall satisfaction",
+"11. Friendliness of hostel mates",
+"12. Sports & recreation facilities",
+"13. Timeliness of hostel events",
+"14. Hostel management support"
+];
+const form=document.getElementById('feedbackForm');
+questions.forEach((q,i)=>{
+  form.innerHTML+=`<label>${q}</label><div class="options">
+  ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="q${i+1}" value="${n}" required> ${n}</label>`).join('')}
+  </div>`;
+});
+form.innerHTML+='<label>15. Additional Comments</label><textarea id="q15" rows="4" placeholder="Comments..."></textarea><button type="submit">Submit Feedback</button>';
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const feedbacks=JSON.parse(localStorage.getItem('hostelFeedbacks'))||[];
+  const newFeedback={name:params.get('name'),id:params.get('id'),hostel:params.get('hostel')};
+  for(let i=1;i<=14;i++){ newFeedback['q'+i]=document.querySelector('input[name="q'+i+'"]:checked').value; }
+  newFeedback.q15=document.getElementById('q15').value;
+  feedbacks.push(newFeedback);
+  localStorage.setItem('hostelFeedbacks',JSON.stringify(feedbacks));
+  window.location.href='hostel.html';
+});
+</script>
+</body>
+</html>

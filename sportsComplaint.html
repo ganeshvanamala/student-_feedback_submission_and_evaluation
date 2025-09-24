@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sports Complaint</title>
+<style>
+body{font-family:Arial,sans-serif;margin:20px;background:#f9f9f9;}
+header{background:#f44336;color:white;padding:15px;margin-bottom:20px;border-radius:8px;}
+header a{color:white;text-decoration:none;margin-left:10px;font-size:14px;}
+form{background:white;padding:20px;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,0.1);}
+label{display:block;margin-top:15px;font-weight:bold;}
+textarea{width:100%;padding:6px;margin-top:5px;border-radius:4px;border:1px solid #ccc;resize:vertical;height:150px;}
+button{margin-top:20px;padding:10px 20px;background:#f44336;color:white;border:none;border-radius:5px;cursor:pointer;font-size:16px;}
+button:hover{background:#d32f2f;}
+</style>
+</head>
+<body>
+<header><h1>Sports Complaint</h1><a href="sports.html">Back</a></header>
+<form id="complaintForm">
+<label>Write your complaint:</label>
+<textarea id="complaint" placeholder="Type your complaint here..." required></textarea>
+<button type="submit">Submit Complaint</button>
+</form>
+<script>
+const params=new URLSearchParams(window.location.search);
+document.getElementById('complaintForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const complaints=JSON.parse(localStorage.getItem('sportsComplaints'))||[];
+  complaints.push({
+    name:params.get('name'),
+    id:params.get('id'),
+    email:params.get('email'),
+    sport:params.get('sport'),
+    text:document.getElementById('complaint').value,
+    date:new Date().toLocaleString()
+  });
+  localStorage.setItem('sportsComplaints',JSON.stringify(complaints));
+  window.location.href='sports.html';
+});
+</script>
+</body>
+</html>

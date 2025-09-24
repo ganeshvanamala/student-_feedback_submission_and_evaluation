@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sports Details</title>
+  <link rel="stylesheet" href="academics.css">
+  
+</head>
+<body>
+  <div class="page-card">
+    <h1>Sports Details</h1>
+    <a href="student.html">Back</a>
+    <form id="sportsForm">
+      <label>Name:</label>
+      <input type="text" id="name" placeholder="Enter your name" required>
+
+      <label>Student ID:</label>
+      <input type="text" id="studentId" placeholder="Enter your ID" required>
+
+      <label>Select Sport:</label>
+      <select id="sport" required>
+        <option value="">Select Sport</option>
+        <option>Football</option>
+        <option>Basketball</option>
+        <option>Badminton</option>
+        <option>Cricket</option>
+        <option>Volleyball</option>
+      </select>
+
+      <div class="action-buttons">
+        <button type="button" onclick="goToPage('sportsFeedback.html')">Feedback</button>
+        <button type="button" onclick="goToPage('sportsComplaint.html')">Raise a Complaint</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function goToPage(page){
+      const name = encodeURIComponent(document.getElementById('name').value);
+      const studentId = encodeURIComponent(document.getElementById('studentId').value);
+      const sport = encodeURIComponent(document.getElementById('sport').value);
+
+      if(!name || !studentId || !sport){
+        alert("Please fill all fields before proceeding!");
+        return;
+      }
+
+      // Pass details via URL parameters
+      const url = `${page}?name=${name}&id=${studentId}&sport=${sport}`;
+      window.location.href = url;
+    }
+
+    // Optional: Pre-fill form if returning from Feedback/Complaint
+    const params = new URLSearchParams(window.location.search);
+    if(params.get('name')) document.getElementById('name').value = params.get('name');
+    if(params.get('id')) document.getElementById('studentId').value = params.get('id');
+    if(params.get('sport')) document.getElementById('sport').value = params.get('sport');
+  </script>
+</body>
+</html>

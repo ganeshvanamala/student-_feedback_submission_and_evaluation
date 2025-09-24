@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fee Details</title>
+  <link rel="stylesheet" href="academics.css">
+  <header><h1>FEE</h1><a href="student.html">Back</a></header>
+</head>
+<body>
+  <div class="page-card">
+    <h1>Fee Details</h1>
+
+    <form id="feeForm">
+      <label>Name:</label>
+      <input type="text" id="name" placeholder="Enter your name" required>
+
+      <label>Student ID:</label>
+      <input type="text" id="studentId" placeholder="Enter your ID" required>
+
+      <label>Fee Type:</label>
+      <select id="feeType" required>
+        <option value="">Select Fee Type</option>
+        <option>Tuition</option>
+        <option>Hostel</option>
+        <option>Mess</option>
+        <option>Sports</option>
+        <option>Other</option>
+      </select>
+
+      <div class="action-buttons">
+        <button type="button" onclick="goToPage('feeFeedback.html')">Feedback</button>
+        <button type="button" onclick="goToPage('feeComplaint.html')">Raise a Complaint</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function goToPage(page){
+      const name = encodeURIComponent(document.getElementById('name').value);
+      const studentId = encodeURIComponent(document.getElementById('studentId').value);
+      const feeType = encodeURIComponent(document.getElementById('feeType').value);
+
+      if(!name || !studentId || !feeType){
+        alert("Please fill all fields before proceeding!");
+        return;
+      }
+
+      // Pass details via URL parameters
+      const url = `${page}?name=${name}&id=${studentId}&feeType=${feeType}`;
+      window.location.href = url;
+    }
+
+    // Optional: Pre-fill form if returning from Feedback/Complaint
+    const params = new URLSearchParams(window.location.search);
+    if(params.get('name')) document.getElementById('name').value = params.get('name');
+    if(params.get('id')) document.getElementById('studentId').value = params.get('id');
+    if(params.get('feeType')) document.getElementById('feeType').value = params.get('feeType');
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hostel Details</title>
+  <link rel="stylesheet" href="academics.css">
+  
+</head>
+<body>
+  <div class="page-card">
+    <h1>Hostel Details</h1>
+    <h1>Hostel</h1><a href="student.html">Back</a>
+    <form id="hostelForm">
+      <label>Name:</label>
+      <input type="text" id="name" placeholder="Enter your name" required>
+
+      <label>Student ID:</label>
+      <input type="text" id="studentId" placeholder="Enter your ID" required>
+
+      <label>Select Hostel:</label>
+      <select id="hostel" required>
+        <option value="">Select Hostel</option>
+        <option>Hostel A</option>
+        <option>Hostel B</option>
+        <option>Hostel C</option>
+        <option>Hostel D</option>
+      </select>
+
+      <div class="action-buttons">
+        <button type="button" onclick="goToPage('hostelFeedback.html')">Feedback</button>
+        <button type="button" onclick="goToPage('hostelComplaint.html')">Raise a Complaint</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function goToPage(page){
+      const name = encodeURIComponent(document.getElementById('name').value);
+      const studentId = encodeURIComponent(document.getElementById('studentId').value);
+      const hostel = encodeURIComponent(document.getElementById('hostel').value);
+
+      if(!name || !studentId || !hostel){
+        alert("Please fill all fields before proceeding!");
+        return;
+      }
+
+      // Pass details via URL parameters
+      const url = `${page}?name=${name}&id=${studentId}&hostel=${hostel}`;
+      window.location.href = url;
+    }
+
+    // Optional: Pre-fill form if returning from Feedback/Complaint
+    const params = new URLSearchParams(window.location.search);
+    if(params.get('name')) document.getElementById('name').value = params.get('name');
+    if(params.get('id')) document.getElementById('studentId').value = params.get('id');
+    if(params.get('hostel')) document.getElementById('hostel').value = params.get('hostel');
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Feedback Form</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    header { background: #4CAF50; color: white; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+    header a { color: white; text-decoration: none; margin-left: 10px; font-size: 14px; }
+    h1 { margin: 0; }
+
+    form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    .options { margin-top: 5px; }
+    .options label { font-weight: normal; margin-right: 15px; }
+    textarea { width: 100%; padding: 6px; margin-top: 5px; border-radius: 4px; border: 1px solid #ccc; resize: vertical; }
+
+    button { margin-top: 20px; padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #45a049; }
+
+    #message { margin-top: 15px; color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Student Feedback Form</h1>
+    <a href="academics.html">Back</a>
+  </header>
+
+  <main>
+    <form id="feedbackForm"></form>
+    <p id="message"></p>
+  </main>
+
+  <script>
+    const questions = [
+      "1. How clear and understandable is the faculty in explaining concepts?",
+      "2. How well does the faculty engage students during lectures?",
+      "3. How organized and structured are the course materials and lectures?",
+      "4. How approachable and helpful is the faculty outside of class hours?",
+      "5. Does the faculty encourage participation and discussion?",
+      "6. How fair and transparent is the evaluation and grading?",
+      "7. Are the practical/lab sessions effective and useful?",
+      "8. Are you able to understand the concepts being taught?",
+      "9. Does the faculty stay focused on teaching or get distracted (e.g., using phone in class)?",
+      "10. How timely and useful are the faculty’s feedback and answers to queries?",
+      "11. Does the faculty complete the syllabus on time?",
+      "12. Does the faculty motivate you to learn and explore beyond the syllabus?",
+      "13. Is the faculty punctual and regular for lectures?",
+      "14. How effectively does the faculty use teaching aids (slides, board, examples)?"
+    ];
+
+    const form = document.getElementById('feedbackForm');
+
+    // Generate questions dynamically
+    questions.forEach((q, index) => {
+      const label = document.createElement('label');
+      label.textContent = q;
+      form.appendChild(label);
+
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = 'options';
+      for (let i = 1; i <= 5; i++) {
+        const optionLabel = document.createElement('label');
+        optionLabel.innerHTML = `<input type="radio" name="q${index+1}" value="${i}" required> ${i}`;
+        optionsDiv.appendChild(optionLabel);
+      }
+      form.appendChild(optionsDiv);
+    });
+
+    // Add additional comments textarea
+    const commentLabel = document.createElement('label');
+    commentLabel.textContent = "15. Any additional suggestions or comments?";
+    form.appendChild(commentLabel);
+
+    const textarea = document.createElement('textarea');
+    textarea.id = 'q15';
+    textarea.rows = 4;
+    textarea.placeholder = "Your comments...";
+    form.appendChild(textarea);
+
+    // Submit handler
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.textContent = 'Submit Feedback';
+    form.appendChild(submitBtn);
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const feedbacks = JSON.parse(localStorage.getItem('feedbacks')) || [];
+      const newFeedback = {};
+      for(let i=1;i<=14;i++){
+        newFeedback['q'+i] = document.querySelector(`input[name="q${i}"]:checked`).value;
+      }
+      newFeedback.q15 = document.getElementById('q15').value;
+      feedbacks.push(newFeedback);
+      localStorage.setItem('feedbacks', JSON.stringify(feedbacks));
+      document.getElementById('message').innerText = "Feedback submitted successfully!";
+      this.reset();
+      setTimeout(() => window.location.href = 'academics.html', 1500);
+    });
+  </script>
+</body>
+</html>
